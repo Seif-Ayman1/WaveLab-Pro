@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>WaveLab Pro | Decision lab</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{background:#081b2b;color:#eef8ff;font:16px/1.55 "Segoe UI",Arial;margin:auto;padding:24px max(18px,4vw);max-width:1300px}header,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding-bottom:15px;border-bottom:1px solid #385162;letter-spacing:1px;font-size:14px}h1{font-size:clamp(27px,3vw,40px);letter-spacing:-1px;margin:15px 0 0}h2{font-size:18px;margin:0}p{margin:5px 0 15px;color:#b8ccdc}strong,output,.hi{color:#63e8c8}main{display:grid;grid-template-columns:minmax(270px,32%) 1fr;gap:16px}article{border-radius:14px;background:#10293e;border:1px solid #284356;padding:18px 22px}button{background:#14374a;border:1px solid #517383;color:#fff;padding:7px 12px;border-radius:8px;cursor:pointer}button:hover{color:#62efc1}label{margin-top:20px;display:block}input{width:100%;accent-color:#64e6cc;cursor:pointer}output{font-weight:700}small{color:#b7c9d8}svg{width:100%;display:block;margin:5px 0}.key{display:flex;gap:20px;font-weight:600}table{width:100%;text-align:right;border-collapse:collapse;margin-top:6px}td,th{padding:6px 10px;border-bottom:1px solid #305066;font-variant-numeric:tabular-nums}th{color:#b6d0de;font-size:13px}td:first-child,th:first-child{text-align:left}.hi{background:#0c4444}#win{font-size:24px;margin:18px 0 0;color:#64e6cc;font-weight:bold}footer{margin-top:18px;font-size:14px}#cross{color:#ffe0a9}@media(max-width:820px){main{grid-template-columns:1fr}article{padding:14px}table{font-size:14px}td,th{padding:5px}header{flex-wrap:wrap}}
+</style>
+<header><strong>WAVELAB &nbsp; / &nbsp; PRO</strong><span>DECISION SUPPORT &nbsp; / &nbsp; 24 HELD-OUT WINDOWS</span></header>
+<h1>Which error matters more?</h1>
+<p>Compare three policies on the same recording. Each correct decision earns one point. Change the assumed costs and activity mix to explore the trade-off.</p>
+<main><article>
+<div class="line"><h2>Scenario</h2><button onclick="resetLab()">Reset</button></div>
+<label for="p"><span class="line">Walking probability <output id="wp"></output></span></label><input type="range" min="0" max="100" step=".5" id="p" value="50">
+<small id="still"></small>
+<label for="a"><span class="line">False alarm cost <output id="wa"></output></span></label><input type="range" min="0" max="10" step=".5" id="a" value="2">
+<label for="b"><span class="line">Missed walk cost <output id="wb"></output></span></label><input type="range" min="0" max="10" step=".5" id="b" value="4">
+<div id="win" aria-live="polite"></div><p id="desc"></p><div id="cross"></div>
+</article>
+<article><div class="line"><h2>Expected points per window</h2><div class="key"><span style="color:#81b7ff">RSSI</span><strong>CSI</strong><span style="color:#ffc173">Either</span></div></div>
+<svg viewBox="0 0 640 250" id="plot" role="img" aria-label="Expected value against walking probability"></svg>
+<table><thead><tr><th>Policy</th><th>Still payoff</th><th>Walk payoff</th><th>EV</th><th>Max regret</th></tr></thead><tbody id="body"></tbody></table>
+</article></main>
+<footer><p><b>Measured counts.</b> Among 12 still and 12 walking intervals, RSSI had one false alarm and one miss. CSI had no false alarms and one miss. The misses occurred in different intervals. “Either” flags motion when either model does, giving one false alarm and no misses in this sample.</p>
+<p><b>Calculation.</b> The payoff for a state equals (correct calls − error cost × errors) / 12. EV weights the two state payoffs by their probabilities. Maximum regret is the largest shortfall from the best payoff in either state. Point costs are assumptions. The Either policy is retrospective and does not change live predictions.</p></footer>
+<script>
+const $=id=>document.getElementById(id)
+function resetLab(){$('p').value=50;$('a').value=2;$('b').value=4;update()}
+function update(){
+const p=+$('p').value/100,a=+$('a').value,b=+$('b').value, f=(11-a)/12,m=(11-b)/12
+const entries=[['RSSI',f,m,'#81b7ff'],['CSI',1,m,'#63e8c8'],['Either',f,1,'#ffc173']]
+const vals=entries.map(([n,s,w])=>s*(1-p)+w*p),best=Math.max(...vals),eq=x=>Math.abs(x-best)<1e-8,fix=x=>x.toFixed(3)
+$('wp').textContent=(100*p).toFixed(1)+'%';$('still').textContent='Stillness probability '+(100-100*p).toFixed(1)+'%'
+$('wa').textContent=a.toFixed(1);$('wb').textContent=b.toFixed(1)
+$('body').innerHTML=entries.map(([n,s,w],i)=>'<tr class="'+(eq(vals[i])?'hi':'')+'"><td>'+n+'</td><td>'+fix(s)+'</td><td>'+fix(w)+'</td><td>'+fix(vals[i])+'</td><td>'+fix(1-Math.min(s,w))+'</td></tr>').join('')
+const cross=(1+a)/(2+a+b),names=entries.filter((r,i)=>eq(vals[i])).map(r=>r[0])
+$('win').textContent=names.join(' + ')+(names.length>1?' tie':' leads')
+$('desc').textContent=fix(best)+' expected points per window at this setting.'
+$('cross').textContent='CSI and Either tie at '+(100*cross).toFixed(1)+'% walking. Above this share, Either has the higher EV.'
+const x=t=>46+t*572,y=v=>16+(1-v)*182/Math.max(.5,1-f,1-m)
+let g=''
+function line(a,b,c,d,color,w=1){g+='<path d="M'+a+' '+b+'L'+c+' '+d+'" stroke="'+color+'" stroke-width="'+w+'"/>'}
+function label(a,b,t){g+='<text x="'+a+'" y="'+b+'" fill="#bfd6e5" text-anchor="middle" font-size="13">'+t+'</text>'}
+for(let i=0;i<=4;i++){const t=i/4;line(x(0),16+182*t,x(1),16+182*t,'#355066');label(20,20+182*t,(1-t*Math.max(.5,1-f,1-m)).toFixed(2));label(x(t),218,100*t+'%')}
+label(330,244,'Probability of walking')
+line(x(p),16,x(p),198,'#b6d0de')
+for(const [i,[n,s,w,col]] of entries.entries()){line(x(0),y(s),x(1),y(w),col,3);g+='<circle cx="'+x(p)+'" cy="'+y(vals[i])+'" r="5" fill="'+col+'"/>'}
+$('plot').innerHTML=g
+}
+document.querySelectorAll('input').forEach(el=>el.oninput=update);update()
+</script></html>

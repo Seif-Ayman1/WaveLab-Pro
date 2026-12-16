@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WaveLab Pro · الحركة والسكون باستخدام RSSI وCSI</title>
+<link rel="stylesheet" href="ui.css">
+<header>
+ <div class="brand" dir="ltr"><svg width="41" height="40" viewBox="0 0 41 40" fill="none" stroke="#4ce1c2" stroke-linecap="round" stroke-width="4"><path d="M3 17v6m7-12v18m7-25v32m7-23v14m7-18v22m7-15v8"/></svg>WaveLab <small>PRO</small></div>
+ <div class="tools" id="nav"><button id="reopen">▷ المقدّمة</button><button id="tourStart">جولة الواجهة</button><button id="boardOpen">البوردة 3D</button><button id="help">دليل التجربة</button><button id="scores">نتائج الفريق</button><button id="load">فتح تسجيل</button><input id="file" type="file" accept=".json" hidden><button id="connect" class="accent">توصيل ESP32</button></div>
+</header>
+<main>
+ <div class="summary"><div><span id="mode">تسجيل</span> <b id="status" role="status">تحميل تجربة الفريق</b></div>
+ <div class="tools"><button id="demo">إيقاف مؤقت</button><button id="record" disabled>تدريب ومقارنة</button><button id="save" disabled>حفظ التجربة</button></div></div>
+ <div class="grid">
+  <section class="room">
+   <div class="row"><h2>الغرفة التفاعلية</h2><div class="tools"><button id="rays" class="active" aria-pressed="true">المسارات</button><button id="cam">من أعلى</button><button id="expand" aria-pressed="false">وضع العرض</button></div></div>
+   <div id="presentSource"></div>
+   <div id="stage"><span id="tx">Router</span><span id="rx">ESP32</span><div id="fallback" hidden>عرض الغرفة يحتاج دعم WebGL، والقياسات متاحة بشكل مستقل</div></div>
+   <div class="telemetry">
+    <div class="decision"><span class="beacon"></span><strong id="sceneState" role="status">في الانتظار</strong>
+     <select id="driver" aria-label="النموذج المتحكم في الشخصية والإضاءة"><option value="1">CSI</option><option value="0">RSSI</option></select>
+    </div>
+    <div class="signal"><span class="bars"><b></b><b></b><b></b><b></b></span><strong id="level">—</strong><span dir="ltr" id="sceneDb">— dBm</span></div>
+   </div>
+   <div class="row legend"><div class="tools"><button id="closer">+</button><button id="scale">100%</button><button id="farther">−</button></div><small>المكان تمثيلي، والشخصية تتبع قرار النموذج</small></div>
+  </section>
+  <div class="plots">
+   <section>
+    <div class="row"><h2>قوة الإشارة <em>RSSI</em></h2><strong id="db" dir="ltr">— dBm</strong></div>
+    <div class="projected"><span>قرار RSSI</span><b id="plotRSSI">—</b></div>
+    <canvas id="line"></canvas><div class="row axis"><span>الآن</span><span id="channel" dir="ltr"></span><span>قبل ١٥ ثانية</span></div>
+   </section>
+   <section>
+    <div class="row"><h2>تغيّر القناة <em class="a">CSI</em></h2><small>٥٠ تردد فرعي</small></div>
+    <div class="projected"><span>قرار CSI</span><b id="plotCSI">—</b></div>
+    <canvas id="heat"></canvas><div class="row axis"><span>الآن</span><span>سعة نسبية أعلى <i></i> أقل</span><span>قبل ١٥ ثانية</span></div>
+   </section>
+  </div>
+ </div>
+ <div class="models">
+  <section><h2 dir="ltr"><em>RSSI</em> <span id="rs">—</span></h2><p id="rm"></p></section>
+  <section><h2 dir="ltr"><em class="a">CSI</em> <span id="cs">—</span></h2><p id="cm"></p></section>
+  <section><h2 id="outcome">في انتظار البيانات</h2><p id="quality">قرار كل ٥ ثوانٍ</p></section>
+ </div>
+ <progress max="1" value="0" id="progress"></progress>
+</main>
+<dialog id="setup"><form id="join">
+ <h2>اتصال محلي بالبوردة</h2>
+ <p>استخدم بوردة مبرمجة بإصدار Pro وشبكة 2.4 GHz. اقفل أي برنامج فاتح نفس المنفذ. الاتصال من هنا لا يكتب على الفلاش.</p>
+ <label>اسم شبكة الواي فاي<input id="ssid" dir="ltr" required autocomplete="off"></label>
+ <label>كلمة السر<input id="key" type="password" autocomplete="new-password" dir="ltr"></label>
+ <label id="profileOption" hidden><input type="checkbox" id="useProfile" checked> استخدام نموذجَي الفريق المحفوظين على القناة ١١</label>
+ <p>بيانات الاتصال بتتبعت بالكابل بعد التحقق من إصدار البوردة، ومش بتدخل في ملف القياسات.</p>
+ <div class="tools"><button class="accent">اختيار منفذ USB</button><button type="button" onclick="this.closest('dialog').close()">رجوع</button></div>
+</form></dialog>
+<dialog id="explain"><h2>إزاي تقارن الطريقتين؟</h2>
+ <p>اختار CSI أو RSSI جنب قرار الغرفة. وقت الحركة الإضاءة بتدفى والشخصية بتمشي. وقت السكون الإضاءة بتميل للأزرق. لون المسارين بيوضّح قوة RSSI الإجمالية، من الأحمر عند الضعف للأخضر عند القوة. مسار المشي والانعكاس للتوضيح فقط.</p>
+ <p>أول قرار بعد حوالي ٥ ثوانٍ. بعد كده آخر ٥ ثوانٍ بتتراجع مع كل عيّنة جديدة. أرقام الدقة تحت الرسمين تخص الفترات المنفصلة في اختبار الجولات. اضغط «وضع العرض» لتكبير المشهد والرسمين، وEsc للرجوع.</p>
+ <p>الصفحة بتبدأ بإعادة تجربة الفريق المسجّلة على القناة ١١. زر «نتائج الفريق» بيفتح أرقام التجربة دي دايمًا. لو فتحت تسجيل مختلف أو درّبت في مكان جديد، راجع أرقامه تحت الرسمين.</p>
+ <p>في قاعة جديدة شيل علامة استخدام النموذج المحفوظ وابدأ تدريب ومقارنة بعد الاتصال. لو خرجت من البث، اضغط «تشغيل التسجيل» لعرض آخر تسجيل متاح. افتح الصفحة من جديد للرجوع لتسجيل الفريق الأصلي.</p>
+ <ol><li>استخدم بوردة Pro وراوتر ثابت. افتح الصفحة في Chrome أو Edge على الكمبيوتر واختار توصيل ESP32.</li>
+ <li>بعد ظهور رسمين حقيقيين اضغط تدريب ومقارنة. اتبع تعليمات السكون والمشي خلال ٣ جولات. خليك بعيد عن اللوحة بقدر الإمكان وما تحرّكش الراوتر.</li>
+ <li>كل جولة فيها ٢٠ ثانية لكل حالة، مع ٥ ثوانٍ للاستعداد قبل كل حالة. سجل بموافقة المشاركين. لو الفرق ضعيف، غيّر وضع الأجهزة وأعد التجربة.</li>
+ <li>بنختبر على جولة خرجت من التدريب ونعيدها لكل جولة. الدقة من ٢٤ فترة، وماتضمنش نفس النتيجة في غرفة تانية.</li>
+ <li>احفظ التجربة قبل إغلاق الصفحة. فتح التسجيل بيعيد بناء النموذجين وبيشغّل القراءات المحفوظة. تقدر توصّل البوردة على نفس القناة لاستخدامهم تاني.</li></ol>
+ <p>في الخريطة الحرارية، كل عمود لحظة وكل صف تردد فرعي. اللون بيوضّح السعة مقارنة بمتوسط الحزمة. الحركة أو السكون مش دليل على عدد الأشخاص أو وجودهم.</p>
+ <button class="accent" onclick="this.closest('dialog').close()">فهمت</button>
+</dialog>
+<dialog id="teamResults" dir="ltr" style="width:min(1080px,96vw);padding:12px"><div class="row"><b>WaveLab Pro &nbsp; / &nbsp; 15 DEC 2026</b><button onclick="this.closest('dialog').close()">رجوع للعرض</button></div><iframe title="Team results" style="border:0;width:100%;height:76vh;margin-top:9px"></iframe></dialog>
+<!-- OPENING -->
+<script src="analysis.js"></script><script src="three.min.js"></script><script src="scene.js"></script><script src="app.js"></script><script src="opening.js"></script>
+</html>

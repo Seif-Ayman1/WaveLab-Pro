@@ -1,0 +1,39 @@
+<dialog id="film" dir="rtl" aria-label="مقدّمة المشروع">
+ <div class="filmframe">
+  <div class="filmhead">
+   <div class="brand" dir="ltr"><svg width="42" height="40" viewBox="0 0 41 40" fill="none" stroke="#52e7c2" stroke-linecap="round" stroke-width="4"><path d="M3 17v6m7-12v18m7-25v32m7-23v14m7-18v22m7-15v8"/></svg>WaveLab <small>PRO</small></div>
+   <div class="filmtools"><button id="fast">تخطّي للجولة</button><button id="enter">افتح الواجهة مباشرةً ↗</button></div>
+  </div>
+  <div class="filmgrid">
+   <div id="art">
+    <div id="dial" aria-hidden="true"><div></div></div>
+    <div id="boardStage" aria-label="مجسّم ESP32 ثلاثي الأبعاد"></div>
+    <canvas id="tech" aria-hidden="true"></canvas>
+    <div id="roomSlot"></div>
+    <div id="roomTag"></div>
+    <div id="artLabel" dir="ltr"></div>
+   </div>
+   <div id="story" dir="rtl" aria-live="polite">
+    <div id="take" dir="ltr"></div>
+    <h1 id="headline"></h1>
+    <p id="scriptLine"></p>
+    <div id="facts"></div>
+   </div>
+  </div>
+  <div id="console">
+   <div class="filmtools" id="transport"><button class="accent" id="go"></button><button id="hold">إيقاف مؤقت</button><button id="back">السابق</button></div>
+   <div id="chapters"><button>البوردة</button><button>الإشارة</button><button>القرار</button></div>
+  </div>
+  <div class="filmtools" id="inspector"><button class="accent" id="rotate">إيقاف الدوران</button><button id="plan">من أعلى</button><button id="edge">من الجانب</button><button id="perspective">إعادة الضبط</button></div>
+ </div>
+</dialog>
+<dialog id="walkthrough" dir="rtl" aria-labelledby="hintTitle">
+ <div id="cutout"></div>
+ <svg id="pointer" width="100%" height="100%" aria-hidden="true"><defs><marker id="tipArrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8L2 4Z" fill="#68f5d3"/></marker></defs><path id="leader" stroke="#68f5d3" fill="none" stroke-width="2.7" stroke-linecap="round" marker-end="url(#tipArrow)"/><circle id="origin" r="5" fill="#68f5d3"/></svg>
+ <div id="hint">
+  <div class="hintbar"><strong id="count"></strong><button id="leave">إنهاء الجولة ×</button></div>
+  <div aria-live="polite"><h2 id="hintTitle"></h2><p id="hintBody"></p></div>
+  <div id="steps"></div>
+  <div class="filmtools"><button class="accent" id="forward">التالي</button><button id="previous">السابق</button></div>
+ </div>
+</dialog>

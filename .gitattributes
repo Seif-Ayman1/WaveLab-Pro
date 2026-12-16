@@ -1,0 +1,12 @@
+* text=auto
+*.bat text eol=crlf
+*.js text eol=lf
+*.cjs text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.png binary
+*.pdf binary
+*.pptx binary
+Live-3D.html linguist-generated
+ESP32-3D.html linguist-vendored
+Source/web/three.min.js linguist-vendored
