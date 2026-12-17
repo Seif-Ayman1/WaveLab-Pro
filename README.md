@@ -2,7 +2,7 @@
 
 Can one ESP32 distinguish walking from standing still? We recorded signal strength (RSSI) and channel state information (CSI) from the same Wi-Fi packets and tested two classifiers on the same five-second windows.
 
-[Read the report (PDF)](Docs/WaveLab-Pro-Report.pdf) · [Download the slides (PowerPoint)](Docs/WaveLab-Pro.pptx) · [Inspect all 24 predictions](Results/Predictions.csv) · [دليل التشغيل بالعربي](Docs/Start-AR.md)
+[Download the project video in Arabic (MP4, 7 min)](https://raw.githubusercontent.com/Seif-Ayman1/WaveLab-Pro/main/Docs/WaveLab-Pro-Final-AR.mp4) · [Read the report (PDF)](Docs/WaveLab-Pro-Report.pdf) · [Download the slides (PowerPoint)](Docs/WaveLab-Pro.pptx) · [Inspect all 24 predictions](Results/Predictions.csv) · [دليل التشغيل بالعربي](Docs/Start-AR.md)
 
 ![WaveLab Pro dashboard with the room, RSSI trace and CSI heatmap](Source/Documentation/home.png)
 
